@@ -1,1 +1,262 @@
-{"appName":"Mailcraft","arabic":"Arabic","changesMade":"Changes made","clearAll":"Clear all","compose":"Compose","copied":"Copied","copy":"Copy","demoNote":"Demo: emails are written locally from templates. No AI service is connected.","draftEmpty":"No saved emails yet. Write an email and save it here.","drafts":"Saved emails","emailBody":"Email text","emailBodyPlaceholder":"Paste or write the email here","english":"English","footerNote":"Your emails stay in this browser only.","generate":"Write email","generating":"Writing email","heroSub":"Write a new email or paste one in. Choose the purpose and tone, and get a clear version ready to send.","heroTitle":"Emails that say what you mean","howStep1Body":"Pick a purpose and a tone for the email.","howStep1Title":"Choose the purpose","howStep2Body":"Add the key points you want to cover.","howStep2Title":"Add your points","howStep3Body":"Copy the result or save it with your drafts.","howStep3Title":"Copy and save","howTitle":"How it works","improve":"Improve","keyPoints":"Key points","keyPointsPlaceholder":"One point per line","language":"Language","load":"Open","output":"Result","purpose":"Purpose","purposeApology":"Apology","purposeFollowUp":"Follow up","purposeIntroduction":"Introduction","purposeJob":"Job application","purposeMeeting":"Meeting request","purposeSales":"Sales outreach","purposeThankYou":"Thank you","recipient":"Recipient name","recipientPlaceholder":"Name of the person you are writing to","resultEmpty":"Your result will appear here.","rewrite":"Rewrite","saveEmail":"Save email","saved":"Saved","searchDrafts":"Search saved emails","searchPlaceholder":"Search saved emails","sender":"Your name","senderPlaceholder":"Your name","skipToContent":"Skip to content","subject":"Subject","summarize":"Summarize","summary":"Summary","tagline":"Clear emails, in your tone, in a minute.","tone":"Tone","toneAssertive":"Assertive","toneConcise":"Concise","toneFormal":"Formal","toneFriendly":"Friendly","toneWarm":"Warm","wordCount":"words","yourEmail":"Your email"}
+{
+  "nav": {
+    "product": "Product",
+    "features": "What it does",
+    "how": "Setup",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "cta": "Try 20 replies",
+    "menu": "Menu",
+    "close": "Close",
+    "skip": "Skip to content",
+    "lang": "العربية"
+  },
+  "hero": {
+    "eyebrow": "For people who answer 60 emails a day",
+    "title": "Replies in your voice, in Arabic or English",
+    "subtitle": "Draftly reads the thread, writes the reply the way you write it, and leaves it as a draft. Nothing sends on its own. It learns your openings, your closings and the way you say no.",
+    "proof": "Drafts only · learns from your sent mail · Arabic and English",
+    "trust": "210,000 drafts written last month",
+    "photoAlt": "A notebook and laptop on a wooden desk",
+    "caption": "Drafted, never sent, until you press send"
+  },
+  "panel": {
+    "label": "A draft",
+    "note": "The tone matches the thread: short with a client, warmer with a colleague.",
+    "items": [
+      {
+        "name": "Thread",
+        "meta": "Supplier asking to move a delivery",
+        "value": "4 msgs"
+      },
+      {
+        "name": "Draft",
+        "meta": "Agrees to Thursday, asks for the new date in writing",
+        "value": "58 words"
+      },
+      {
+        "name": "Tone",
+        "meta": "Yours: short, no greeting, one ask",
+        "value": "Match"
+      },
+      {
+        "name": "Action",
+        "meta": "Held as a draft until you send",
+        "value": "Draft"
+      }
+    ]
+  },
+  "stats": {
+    "items": [
+      {
+        "value": "210,000",
+        "label": "drafts written last month"
+      },
+      {
+        "value": "11h",
+        "label": "median time saved per user per week"
+      },
+      {
+        "value": "2",
+        "label": "languages, chosen per thread"
+      },
+      {
+        "value": "0",
+        "label": "emails sent without a human pressing send"
+      }
+    ],
+    "note": "It reads your last 200 sent messages once, then keeps learning from what you send."
+  },
+  "problem": {
+    "eyebrow": "Why Draftly",
+    "title": "Templates read like templates",
+    "text": "Every assistant writes the same polite paragraph: \"I hope this email finds you well.\" Nobody you know writes that, and the client can tell.",
+    "items": [
+      {
+        "title": "Your voice",
+        "text": "It learns your openings, your closings and how you decline, then writes from those."
+      },
+      {
+        "title": "Per thread language",
+        "text": "An Arabic thread gets an Arabic reply that reads like Arabic, not a translation of English."
+      },
+      {
+        "title": "Drafts, always",
+        "text": "Nothing leaves your inbox without you. There is no auto-send setting to worry about."
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "What it does",
+    "title": "Four jobs",
+    "items": [
+      {
+        "title": "Writes the reply",
+        "text": "Reads the whole thread, answers the actual question, and keeps it as short as you would."
+      },
+      {
+        "title": "Triage",
+        "text": "Sorts the morning into needs-you-today, waiting-on-them and read-later, with a reason for each."
+      },
+      {
+        "title": "Follow-ups",
+        "text": "Notices the email you sent eight days ago with no reply and drafts the nudge."
+      },
+      {
+        "title": "Long threads",
+        "text": "Summarises a 22-message thread into four lines and what is still open."
+      },
+      {
+        "title": "Arabic properly",
+        "text": "Greetings, honorifics and closing formulas that fit the recipient, not a literal translation."
+      },
+      {
+        "title": "Nothing hidden",
+        "text": "Every draft shows which messages it read, and you can turn a thread off."
+      }
+    ]
+  },
+  "steps": {
+    "eyebrow": "Setup",
+    "title": "Twenty minutes",
+    "items": [
+      {
+        "title": "Connect the inbox",
+        "text": "Gmail or Outlook, read and draft permissions only. Sending stays with you."
+      },
+      {
+        "title": "Pick 200 sent emails",
+        "text": "It reads them once to learn your voice, and you can see and edit what it learned."
+      },
+      {
+        "title": "Work one morning",
+        "text": "Every email that needs a reply arrives with a draft under it. Keep, edit or delete."
+      }
+    ]
+  },
+  "social": {
+    "eyebrow": "Users",
+    "title": "What changed",
+    "items": [
+      {
+        "quote": "It writes \"thanks, got it, Thursday works\" the way I do. I stopped rewriting the assistant's paragraphs, which was the whole problem with the last one.",
+        "name": "Nada Sherif",
+        "role": "Account manager",
+        "avatar": "avatar-1.jpg"
+      },
+      {
+        "quote": "Arabic threads get Arabic replies that do not sound translated. My clients noticed before I told them.",
+        "name": "Sherif Amin",
+        "role": "Consultant",
+        "avatar": "avatar-2.jpg"
+      }
+    ]
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Per inbox",
+    "subtitle": "Every plan drafts. Larger plans add triage and follow-ups.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlyNote": "two months free",
+    "note": "Prices in EGP per inbox. Cancel any time.",
+    "popular": "Most people",
+    "tiers": [
+      {
+        "name": "Drafts",
+        "desc": "One inbox",
+        "priceMonthly": "EGP 290",
+        "priceYearly": "EGP 2,900",
+        "period": "per month",
+        "features": [
+          "Unlimited drafts",
+          "Arabic and English",
+          "Voice learning",
+          "No auto-send"
+        ],
+        "cta": "Try 20 replies"
+      },
+      {
+        "name": "Inbox",
+        "desc": "Drafts and triage",
+        "priceMonthly": "EGP 540",
+        "priceYearly": "EGP 5,400",
+        "period": "per month",
+        "features": [
+          "Triage",
+          "Follow-up nudges",
+          "Thread summaries",
+          "Priority support"
+        ],
+        "cta": "Try 20 replies"
+      },
+      {
+        "name": "Team",
+        "desc": "Shared inboxes",
+        "priceMonthly": "EGP 1,150",
+        "priceYearly": "EGP 11,500",
+        "period": "per inbox",
+        "features": [
+          "Shared voice file",
+          "Admin controls",
+          "Audit log",
+          "Named onboarding"
+        ],
+        "cta": "Talk to us"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Before you connect",
+    "items": [
+      {
+        "q": "Can it send email on its own?",
+        "a": "No. It has draft permission only, and there is no setting that changes that."
+      },
+      {
+        "q": "What does it read?",
+        "a": "The threads you open, plus the 200 sent messages you choose for voice learning. You can revoke access at any time."
+      },
+      {
+        "q": "Does it work with Arabic and English in one thread?",
+        "a": "Yes, and it replies in the language the thread is mostly in, unless you tell it otherwise."
+      }
+    ]
+  },
+  "final": {
+    "title": "Try 20 replies",
+    "text": "Connect one inbox, read the drafts, and keep the ones that sound like you.",
+    "cta": "Try 20 replies",
+    "note": "Drafts only · No card · Revoke access any time",
+    "photoAlt": "Two people talking across a desk"
+  },
+  "form": {
+    "label": "Work email",
+    "placeholder": "you@company.com",
+    "button": "Try 20 replies",
+    "errorRequired": "Enter your email to try the drafts.",
+    "errorEmail": "That address does not look right. Check it and try again.",
+    "success": "Thanks. The connect link is on its way.",
+    "privacyNote": "We use your email for the connect link only."
+  },
+  "footer": {
+    "tagline": "Replies written in your voice and held as drafts, in Arabic or English, with no auto-send.",
+    "product": "Product",
+    "company": "Company",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "rights": "All rights reserved.",
+    "privacyText": "This is a demo product notice. Draftly holds read and draft permission only and can be revoked at any time.",
+    "termsText": "This is a demo product notice. Plans are per inbox, monthly or yearly, cancellable any time."
+  },
+  "cookie": {
+    "text": "We use cookies to keep you signed in and remember your language.",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "misc": {
+    "demo": "Demo product",
+    "backTop": "Back to top"
+  }
+}

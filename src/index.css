@@ -1,57 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Raleway:wght@400;500;600&family=DM+Mono:wght@400;500&family=Amiri:wght@400;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Manrope', system-ui, sans-serif;
-  --color-accent: #1D4ED8;
-  --color-accent-soft: #DBEAFE;
+  --font-display: 'Italiana', 'Amiri', Georgia, serif;
+  --font-sans: 'Raleway', 'Amiri', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --color-paper: #f8f7f4;
+  --color-panel: #ffffff;
+  --color-ink: #17181c;
+  --color-muted: #5f6369;
+  --color-line: #e6e4de;
+  --color-accent: #0e7c66;
+  --color-onaccent: #ffffff;
+  --radius: 8px;
 }
 
-html { font-family: var(--font-sans); }
-body { background-color: #f5f5f5; color: #181818; }
-h1, h2, h3 { text-wrap: balance; }
-p, span, label { text-wrap: pretty; }
-button, a, input, select, textarea { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-button:active, a:active { transform: scale(0.98); }
-:focus-visible { outline: 2px solid #1D4ED8; outline-offset: 2px; }
-.heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; }
-.heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; }
-.heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
-.heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
-.title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
-.title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
-.title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
-.body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
-.body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
-.button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
-.button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
-.caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
-.caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
-.hero-gradient {
-  background: linear-gradient(to left, #181818, #666666);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-[dir="rtl"] .hero-gradient {
-  background: linear-gradient(to right, #181818, #666666);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.rise-in { animation: rise-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-.skeleton { animation: skeleton-pulse 1200ms cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
+html { scroll-behavior: smooth; }
+body { background-color: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; font-weight: 600; }
+p { text-wrap: pretty; }
+html[dir='rtl'] body { font-family: 'Amiri', system-ui, sans-serif; }
+html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: 'Amiri', system-ui, sans-serif; letter-spacing: 0; }
+.mono { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+html[dir='rtl'] .mono { font-family: 'Amiri', system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

@@ -1,324 +1,169 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  Check, Copy, Envelope, Globe, MagnifyingGlass, Trash,
-} from '@phosphor-icons/react'
-import { useI18n, type Lang } from './i18n.ts'
-import {
-  composeEmail, countWords, improveEmail, rewriteEmail, summarizeEmail,
-  type Mode, type Purpose, type SavedEmail, type Tone,
-} from './engine.ts'
+import { useEffect, useState } from 'react'
+import { dicts, getList, getText, loadLang, saveLang, type Lang } from './i18n'
+import { CookieBar, Faq, FinalCta, Header, LegalDialog, LeadForm, Pricing, SiteFooter, useLead } from './Shared'
 
-const PURPOSES: Purpose[] = ['introduction', 'followUp', 'apology', 'thankYou', 'meeting', 'job', 'sales']
-const TONES: Tone[] = ['formal', 'friendly', 'concise', 'warm', 'assertive']
-const MODES: Mode[] = ['compose', 'rewrite', 'summarize', 'improve']
-const SAVE_KEY = 'mailcraft-emails'
-const LANG_KEY = 'mailcraft-lang'
+type Panel = { name: string; meta: string; value: string }
+type Item = { title: string; text: string }
+type Stat = { value: string; label: string }
+type Quote = { quote: string; name: string; role: string; avatar: string }
 
-function Tagline({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect() } },
-      { threshold: 0.4 },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-  return (
-    <p ref={ref} className="heading-3 mx-auto max-w-2xl text-center text-[#181818]">
-      {text.split(' ').map((w, i) => (
-        <span key={i} className="inline-block transition-opacity duration-500" style={{ transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)', transitionDelay: `${i * 70}ms`, opacity: visible ? 1 : 0.3 }}>
-          {w}&nbsp;
-        </span>
-      ))}
-    </p>
-  )
-}
+const KEY = 'draftly-lang'
+const COOKIE = 'draftly-cookie'
 
 export default function App() {
-  const { lang, setLang, t } = useI18n(LANG_KEY)
-  const [mode, setMode] = useState<Mode>('compose')
-  const [purpose, setPurpose] = useState<Purpose>('introduction')
-  const [tone, setTone] = useState<Tone>('friendly')
-  const [recipient, setRecipient] = useState('')
-  const [sender, setSender] = useState('')
-  const [points, setPoints] = useState('')
-  const [inputText, setInputText] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [subject, setSubject] = useState('')
-  const [output, setOutput] = useState('')
-  const [notes, setNotes] = useState<string[]>([])
-  const [hasResult, setHasResult] = useState(false)
-  const [saved, setSaved] = useState<SavedEmail[]>(() => {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY) ?? '[]') as SavedEmail[] } catch { return [] }
-  })
-  const [search, setSearch] = useState('')
-  const [copied, setCopied] = useState(false)
-  const [notice, setNotice] = useState('')
-
+  const [lang, setLang] = useState<Lang>(() => loadLang(KEY))
+  const dict = dicts[lang]
+  const t = (k: string) => getText(dict, k)
+  const list = <T,>(k: string) => getList<T>(dict, k)
+  const lead = useLead(t)
+  const [legal, setLegal] = useState<'' | 'privacy' | 'terms'>('')
+  const [cookieOpen, setCookieOpen] = useState(() => { try { return !localStorage.getItem(COOKIE) } catch { return true } })
   useEffect(() => {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)) } catch { /* ignore */ }
-  }, [saved])
+    document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+    saveLang(KEY, lang)
+  }, [lang])
+  function closeCookie(c: string) { try { localStorage.setItem(COOKIE, c) } catch { /* ignore */ } setCookieOpen(false) }
 
-  const filtered = saved.filter((s) => `${s.subject} ${s.body}`.toLowerCase().includes(search.toLowerCase()))
-
-  const runTool = () => {
-    setLoading(true)
-    window.setTimeout(() => {
-      const l = lang as Lang
-      if (mode === 'compose') {
-        const result = composeEmail({
-          purpose, tone, recipient: recipient.trim(), sender: sender.trim(),
-          points: points.split('\n').map((p) => p.trim()).filter(Boolean),
-        }, l)
-        setSubject(result.subject)
-        setOutput(result.body)
-        setNotes([])
-      } else if (mode === 'rewrite') {
-        const result = rewriteEmail(inputText, tone, l)
-        setSubject('')
-        setOutput(result.text)
-        setNotes(result.changes)
-      } else if (mode === 'summarize') {
-        const result = summarizeEmail(inputText, l)
-        setSubject(t('summary'))
-        setOutput(result.map((s) => `• ${s}`).join('\n'))
-        setNotes([])
-      } else {
-        const result = improveEmail(inputText, l)
-        setSubject('')
-        setOutput(result.text)
-        setNotes(result.suggestions)
-      }
-      setHasResult(true)
-      setLoading(false)
-    }, 600)
-  }
-
-  const copyOutput = async () => {
-    try {
-      await navigator.clipboard.writeText(subject ? `${subject}\n\n${output}` : output)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch { /* clipboard unavailable */ }
-  }
-
-  const saveCurrent = () => {
-    if (!output) return
-    const entry: SavedEmail = {
-      id: `email-${Date.now()}`, mode, subject: subject || t(mode), body: output, createdAt: Date.now(),
-    }
-    setSaved((prev) => [entry, ...prev])
-    setNotice(t('saved'))
-    window.setTimeout(() => setNotice(''), 2000)
-  }
-
-  const inputCls = 'w-full rounded-xl border border-[#d4d4d4] bg-white px-4 py-3 text-base text-[#181818] outline-none focus:border-[#1D4ED8]'
-  const labelCls = 'mb-2 block text-sm font-semibold text-[#181818]'
+  const panel = list<Panel>('panel.items')
+  const stats = list<Stat>('stats.items')
+  const problems = list<Item>('problem.items')
+  const features = list<Item>('features.items')
+  const steps = list<Item>('steps.items')
+  const quotes = list<Quote>('social.items')
+  const nav = [
+    { href: '#panel', label: t('nav.product') },
+    { href: '#features', label: t('nav.features') },
+    { href: '#how', label: t('nav.how') },
+    { href: '#pricing', label: t('nav.pricing') },
+    { href: '#faq', label: t('nav.faq') },
+  ]
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] text-[#181818]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">
-        {t('skipToContent')}
-      </a>
-      <header className="sticky top-4 z-20 mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-[#e5e5e5] bg-white/90 px-4 py-3 shadow-sm backdrop-blur sm:px-6">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] text-white">
-            <Envelope size={20} weight="fill" />
-          </span>
-          <span className="text-xl font-semibold">{t('appName')}</span>
-        </div>
-        <div className="flex items-center gap-2" role="group" aria-label={t('language')}>
-          <Globe size={18} className="text-[#666666]" />
-          <button type="button" onClick={() => setLang('en')} className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-300 ${lang === 'en' ? 'bg-[#1D4ED8] text-white' : 'bg-[#f5f5f5] text-[#181818]'}`}>{t('english')}</button>
-          <button type="button" onClick={() => setLang('ar')} className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-300 ${lang === 'ar' ? 'bg-[#1D4ED8] text-white' : 'bg-[#f5f5f5] text-[#181818]'}`}>{t('arabic')}</button>
-        </div>
-      </header>
-
-      <main id="main" className="mx-auto max-w-6xl px-4 sm:px-6">
-        <section className="py-16 text-center sm:py-24">
-          <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-[#DBEAFE] px-4 py-2 text-xs font-semibold text-[#1D4ED8]">
-            <Envelope size={14} weight="fill" /> {t('demoNote')}
-          </p>
-          <h1 className="hero-gradient heading-1 mx-auto max-w-2xl">{t('heroTitle')}</h1>
-          <p className="body-3 mx-auto mt-4 max-w-2xl text-[#525252]">{t('heroSub')}</p>
+    <div id="top" className="min-h-screen bg-paper text-ink">
+      <Header t={t} list={list} lang={lang} setLang={setLang} brand="DRAFTLY" nav={nav} />
+      <main>
+        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
+          <div>
+            <p className="mono text-accent">{t('hero.eyebrow')}</p>
+            <h1 className="mt-4 text-4xl leading-[1.04] sm:text-5xl">{t('hero.title')}</h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">{t('hero.subtitle')}</p>
+            <div className="mt-7 max-w-md"><LeadForm t={t} list={list} email={lead.email} setEmail={lead.setEmail} error={lead.error} sent={lead.sent} submit={lead.submit} id="email-hero" label={t('form.button')} /></div>
+            <p className="mono mt-3 text-muted">{t('hero.proof')}</p>
+            <p className="mono mt-6 text-muted">{t('hero.trust')}</p>
+          </div>
+          <div className="relative">
+            <img src="/photos/hero.jpg" alt={t('hero.photoAlt')} className="h-72 w-full rounded-[var(--radius)] object-cover lg:h-[420px]" />
+            <p className="mono mt-3 text-muted">{t('hero.caption')}</p>
+          </div>
         </section>
 
-        <section className="pb-16"><Tagline text={t('tagline')} /></section>
-
-        <section className="pb-16">
-          <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label={t('yourEmail')}>
-            {MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                aria-selected={mode === m}
-                onClick={() => { setMode(m); setHasResult(false); setOutput(''); setNotes([]); setSubject('') }}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 ${mode === m ? 'bg-[#1D4ED8] text-white' : 'border border-[#d4d4d4] bg-white text-[#181818]'}`}
-              >
-                {t(m)}
-              </button>
+        <section className="mx-auto max-w-5xl px-5 pb-14">
+            <div id="panel" className="rounded-[var(--radius)] border border-line bg-panel p-5">
+              <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+                <p className="mono text-accent">{t('panel.label')}</p>
+                <p className="mono text-muted">{t('misc.demo')}</p>
+              </div>
+              <ul className="divide-y divide-line">
+                {panel.map((p) => (
+                  <li key={p.name} className="py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="text-sm font-semibold">{p.name}</h3>
+                      <span className="mono shrink-0 text-accent">{p.value}</span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{p.meta}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mono mt-3 text-muted">{t('panel.note')}</p>
+            </div>
+        </section>
+        <section className="border-y border-line bg-panel py-10">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-5 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <p className="font-display text-3xl text-accent">{s.value}</p>
+                <p className="mt-1 text-xs leading-snug text-muted">{s.label}</p>
+              </div>
             ))}
           </div>
-
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#e5e5e5] bg-white p-6">
-              <h2 className="heading-6 mb-6">{t('yourEmail')}</h2>
-              {mode === 'compose' ? (
-                <>
-                  <div className="mb-4">
-                    <label htmlFor="purpose" className={labelCls}>{t('purpose')}</label>
-                    <select id="purpose" value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose)} className={inputCls}>
-                      {PURPOSES.map((p) => <option key={p} value={p}>{t(`purpose${p[0].toUpperCase()}${p.slice(1)}`)}</option>)}
-                    </select>
-                  </div>
-                  <div className="mb-4 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="recipient" className={labelCls}>{t('recipient')}</label>
-                      <input id="recipient" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder={t('recipientPlaceholder')} className={inputCls} />
-                    </div>
-                    <div>
-                      <label htmlFor="sender" className={labelCls}>{t('sender')}</label>
-                      <input id="sender" value={sender} onChange={(e) => setSender(e.target.value)} placeholder={t('senderPlaceholder')} className={inputCls} />
-                    </div>
-                  </div>
-                  <div className="mb-6">
-                    <label htmlFor="points" className={labelCls}>{t('keyPoints')}</label>
-                    <textarea id="points" rows={5} value={points} onChange={(e) => setPoints(e.target.value)} placeholder={t('keyPointsPlaceholder')} className={inputCls} />
-                  </div>
-                </>
-              ) : (
-                <div className="mb-6">
-                  <label htmlFor="inputText" className={labelCls}>{t('emailBody')}</label>
-                  <textarea id="inputText" rows={10} value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder={t('emailBodyPlaceholder')} className={inputCls} />
-                  <p className="caption-4 mt-2 text-[#666666]">{countWords(inputText)} {t('wordCount')}</p>
-                </div>
-              )}
-              <div className="mb-6">
-                <label htmlFor="tone" className={labelCls}>{t('tone')}</label>
-                <select id="tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)} className={inputCls}>
-                  {TONES.map((tn) => <option key={tn} value={tn}>{t(`tone${tn[0].toUpperCase()}${tn.slice(1)}`)}</option>)}
-                </select>
-              </div>
-              <button
-                type="button"
-                onClick={runTool}
-                disabled={loading || (mode !== 'compose' && !inputText.trim())}
-                className="button-md w-full rounded-xl bg-[#1D4ED8] px-3 py-2 text-white transition-colors duration-300 hover:bg-[#1E40AF] disabled:opacity-60"
-              >
-                {loading ? t('generating') : t('generate')}
-              </button>
-            </div>
-
-            <div className="rounded-2xl border border-[#e5e5e5] bg-white p-6">
-              <h2 className="heading-6 mb-6">{t('output')}</h2>
-              {loading && (
-                <div className="space-y-4" aria-live="polite">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="skeleton rounded-xl bg-[#f5f5f5] p-4">
-                      <div className="mb-2 h-4 w-full rounded bg-[#e5e5e5]" />
-                      <div className="h-4 w-2/3 rounded bg-[#e5e5e5]" />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {!loading && !hasResult && (
-                <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#d4d4d4] p-12 text-center">
-                  <Envelope size={40} className="mb-4 text-[#1D4ED8]" />
-                  <p className="body-3 text-[#525252]">{t('resultEmpty')}</p>
-                </div>
-              )}
-              {!loading && hasResult && (
-                <div className="rise-in">
-                  {subject && (
-                    <p className="mb-2 text-sm font-semibold">
-                      {t('subject')}: <span className="font-medium text-[#525252]">{subject}</span>
-                    </p>
-                  )}
-                  <p className="body-3 whitespace-pre-line rounded-xl bg-[#f5f5f5] p-4 text-[#181818]">{output}</p>
-                  <p className="caption-4 mt-2 text-[#666666]">{countWords(output)} {t('wordCount')}</p>
-                  {notes.length > 0 && (
-                    <div className="mt-4">
-                      <p className="mb-2 text-sm font-semibold">{t('changesMade')}</p>
-                      <ul className="space-y-1 text-sm text-[#525252]">
-                        {notes.map((n) => <li key={n} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#1D4ED8]" />{n}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onClick={copyOutput} className="flex items-center gap-2 rounded-xl bg-[#f5f5f5] px-4 py-2 text-sm font-semibold transition-colors duration-300">
-                      <Copy size={16} /> {copied ? t('copied') : t('copy')}
-                    </button>
-                    <button type="button" onClick={saveCurrent} className="rounded-xl bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#1E40AF]">
-                      {t('saveEmail')}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <p className="mono mx-auto max-w-6xl px-5 pt-5 text-muted">{t('stats.note')}</p>
         </section>
 
-        <section className="pb-16" aria-label={t('drafts')}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="heading-5">{t('drafts')} ({saved.length})</h2>
-            {saved.length > 0 && (
-              <button type="button" onClick={() => setSaved([])} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-[#B91C1C] transition-colors duration-300">
-                <Trash size={16} /> {t('clearAll')}
-              </button>
-            )}
-          </div>
-          <div className="relative mb-4 max-w-md">
-            <MagnifyingGlass size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#666666]" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchDrafts')} className="w-full rounded-xl border border-[#d4d4d4] bg-white py-3 pe-4 ps-12 text-base outline-none focus:border-[#1D4ED8]" />
-          </div>
-          {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#d4d4d4] bg-white p-8 text-center">
-              <p className="body-3 text-[#525252]">{t('draftEmpty')}</p>
+        <section className="mx-auto max-w-6xl px-5 py-16">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+            <div>
+              <p className="mono text-accent">{t('problem.eyebrow')}</p>
+              <h2 className="mt-3 text-3xl sm:text-4xl">{t('problem.title')}</h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted">{t('problem.text')}</p>
             </div>
-          ) : (
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {filtered.map((s) => (
-                <li key={s.id} className="rounded-2xl border border-[#e5e5e5] bg-white p-6">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <h3 className="title-2">{s.subject}</h3>
-                    <button type="button" aria-label={t('clearAll')} onClick={() => setSaved((prev) => prev.filter((x) => x.id !== s.id))} className="rounded-lg p-2 text-[#666666] transition-colors duration-300 hover:bg-[#f5f5f5]">
-                      <Trash size={16} />
-                    </button>
-                  </div>
-                  <p className="caption-4 mb-3 text-[#666666]">{t(s.mode)}</p>
-                  <p className="body-6 mb-4 line-clamp-3 whitespace-pre-line text-[#525252]">{s.body}</p>
-                  <button type="button" onClick={() => { setOutput(s.body); setSubject(s.subject); setHasResult(true); setNotes([]); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="rounded-xl bg-[#f5f5f5] px-3 py-2 text-sm font-semibold transition-colors duration-300">{t('load')}</button>
+            <ul className="space-y-3">
+              {problems.map((p) => (
+                <li key={p.title} className="rounded-[var(--radius)] border border-line bg-panel p-5">
+                  <h3 className="text-base font-semibold">{p.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{p.text}</p>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-
-        <section className="pb-16" aria-label={t('howTitle')}>
-          <h2 className="heading-5 mb-6 text-center">{t('howTitle')}</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="rounded-2xl border border-[#e5e5e5] bg-white p-6">
-                <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#1D4ED8] text-sm font-semibold text-white">{n}</span>
-                <h3 className="title-2 mb-2">{t(`howStep${n}Title`)}</h3>
-                <p className="body-6 text-[#525252]">{t(`howStep${n}Body`)}</p>
-              </div>
-            ))}
           </div>
         </section>
-      </main>
 
-      <footer className="border-t border-[#e5e5e5] bg-white py-8">
-        <p className="caption-5 mx-auto max-w-6xl px-4 text-center text-[#666666] sm:px-6">{t('footerNote')}</p>
-      </footer>
-      {notice && (
-        <p className="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-xl bg-[#181818] px-4 py-2 text-sm font-semibold text-white shadow-lg" role="status">{notice}</p>
-      )}
+        <section id="features" className="border-y border-line bg-panel py-16">
+          <div className="mx-auto max-w-6xl px-5">
+            <p className="mono text-accent">{t('features.eyebrow')}</p>
+            <h2 className="mt-3 max-w-xl text-3xl sm:text-4xl">{t('features.title')}</h2>
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map((f) => (
+                <article key={f.title} className="rounded-[var(--radius)] border border-line bg-paper p-5">
+                  <h3 className="text-base font-semibold">{f.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{f.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="mx-auto max-w-6xl px-5 py-16">
+          <p className="mono text-accent">{t('steps.eyebrow')}</p>
+          <h2 className="mt-3 max-w-xl text-3xl sm:text-4xl">{t('steps.title')}</h2>
+          <ol className="mt-9 grid gap-6 md:grid-cols-3">
+            {steps.map((s, i) => (
+              <li key={s.title} className="border-t border-line pt-4">
+                <span className="mono text-accent">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-2 text-base font-semibold">{s.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="border-y border-line bg-panel py-16">
+          <div className="mx-auto max-w-6xl px-5">
+            <p className="mono text-accent">{t('social.eyebrow')}</p>
+            <h2 className="mt-3 max-w-xl text-3xl sm:text-4xl">{t('social.title')}</h2>
+            <div className="mt-9 grid gap-4 md:grid-cols-3">
+              {quotes.map((q) => (
+                <figure key={q.name} className="rounded-[var(--radius)] border border-line bg-paper p-5">
+                  <blockquote className="text-sm leading-relaxed">“{q.quote}”</blockquote>
+                  <figcaption className="mt-4 flex items-center gap-3">
+                    <img src={`/photos/${q.avatar}`} alt="" className="size-9 rounded-full object-cover" loading="lazy" />
+                    <div>
+                      <p className="text-sm font-semibold">{q.name}</p>
+                      <p className="mono text-muted">{q.role}</p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+        <Pricing t={t} list={list} />
+        <Faq t={t} list={list} />
+        <FinalCta t={t} list={list} lead={lead} photo="cta.jpg" />
+      </main>
+      <SiteFooter t={t} list={list} brand="DRAFTLY" onLegal={setLegal} />
+      <LegalDialog t={t} list={list} legal={legal} onClose={() => setLegal('')} />
+      {cookieOpen && <CookieBar t={t} list={list} onClose={closeCookie} />}
     </div>
   )
 }
